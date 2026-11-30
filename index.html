@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>درع مصر الرقمي | Digital Egypt Shield</title>
+    <meta name="description" content="لعبة الأمن السيبراني التعليمية للأطفال والناشئة - 100 سؤال أصلي و10 مستويات متدرجة تدعم المكفوفين والمبصرين">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- منطقة إعلانات قارئ الشاشة المخصصة -->
+    <div id="sr-announcer" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+
+    <!-- شاشة البداية والترحيب التفاعلية (Splash Screen) -->
+    <div id="splash-screen" role="dialog" aria-modal="true" aria-labelledby="splash-title">
+        <h1 id="splash-title" class="glow-text">درع مصر الرقمي 🛡️</h1>
+        <h2 class="sub-glow">منظومة الوعي والأمن السيبراني للأجيال الواعدة</h2>
+        <div class="splash-intro-card">
+            <p><b>أهلاً بك يا بطل في خط الدفاع الرقمي الأول!</b></p>
+            <p style="margin-top: 8px;">ستخوض 10 مستويات شيقة تضم 100 تحدٍ عملي لتعلم أسرار حماية الحسابات، وكشف الهندسة الاجتماعية، ومكافحة التنمر والابتزاز الإلكتروني وفق أحدث المعايير والأطر القانونية المصرية.</p>
+            <div class="loader-container">
+                <div class="loader" aria-hidden="true"></div>
+            </div>
+        </div>
+        <div style="display:flex; flex-direction:column; gap:12px; width:100%; max-width:340px;">
+            <button id="btn-start-blind" class="btn-main btn-cyan" onclick="window.gameApp && window.gameApp.startFromSplash(true)">
+                انطلق في وضع المكفوفين 🎧
+            </button>
+            <button id="btn-start-sighted" class="btn-main" onclick="window.gameApp && window.gameApp.startFromSplash(false)">
+                انطلق في وضع المبصرين 👁️
+            </button>
+        </div>
+    </div>
+
+    <!-- شريط الرأس والتحكم الموحد (HUD Header) -->
+    <header class="hud-bar" role="banner" id="game-header">
+        <!-- شريط التنبيه عند عدم توفر صوت عربي مثبت -->
+        <div id="voice-warning-container" style="display:none;" role="alert"></div>
+
+        <div class="hud-top-row">
+            <div class="hud-brand" onclick="window.gameApp && window.gameApp.showLevelsMap()" style="cursor:pointer;" title="العودة لخريطة المراحل">
+                <span>🛡️</span>
+                <span>درع مصر الرقمي</span>
+            </div>
+            <div class="hud-controls" role="toolbar" aria-label="أدوات التحكم باللعبة">
+                <button id="btn-mode-toggle" class="hud-btn" onclick="window.gameApp && window.gameApp.toggleBlindMode()" title="التبديل بين وضع المبصرين والمكفوفين (اختصار: M)">
+                    👁️ الوضع: مبصرين
+                </button>
+                <button id="btn-blind-tutorial" class="hud-btn" onclick="window.gameApp && window.gameApp.startBlindTutorial(true)" title="فتح الدرس الصوتي التعليمي للمكفوفين والتدريب">
+                    🎧 درس المكفوفين
+                </button>
+                <button id="btn-speech-control" class="hud-btn" onclick="window.gameApp && window.gameApp.toggleSpeechPause()" title="إيقاف مؤقت أو استئناف النطق الصوتي (اختصار: P)">
+                    ⏸️ إيقاف النطق
+                </button>
+                <button id="btn-speech-repeat" class="hud-btn" onclick="window.gameApp && window.gameApp.repeatCurrentSpeech()" title="إعادة قراءة السؤال والخيارات (اختصار: R)">
+                    🔁 إعادة القراءة
+                </button>
+                <button id="btn-sound-toggle" class="hud-btn" onclick="window.gameApp && window.gameApp.toggleSound()" title="تشغيل أو كتم المؤثرات الصوتية (اختصار: S)">
+                    🔊 الصوت: مفعل
+                </button>
+                <button id="btn-shields-view" class="hud-btn" onclick="window.gameApp && window.gameApp.showShieldsModal()" title="عرض أوسمة ودروع مصر الرقمية">
+                    🏆 الأوسمة (<span id="unlocked-shields-count">0</span>/4)
+                </button>
+                <button id="btn-map-view" class="hud-btn" onclick="window.gameApp && window.gameApp.showLevelsMap()" title="خريطة المراحل العشر">
+                    🗺️ المراحل
+                </button>
+                <button id="btn-reset-game" class="hud-btn" onclick="window.gameApp && window.gameApp.resetProgress()" title="إعادة تعيين نقاط اللعبة">
+                    🔄 تصفير
+                </button>
+            </div>
+        </div>
+
+        <div class="hud-stats-row">
+            <div id="hud-level-label">المرحلة: <span id="hud-current-level">1</span> من 10</div>
+            <div id="hud-score-label">مجموع النقاط: <span id="hud-score">0</span> / 1000</div>
+        </div>
+
+        <div class="progress-container" aria-label="شريط التقدم العام">
+            <div class="progress-bar" id="hud-progress-bar" style="width: 0%;"></div>
+        </div>
+    </header>
+
+    <!-- حاوية اللعب الرئيسية (Main Arena) -->
+    <div class="wrapper">
+        <main id="main-card" class="glass-box" role="main">
+            <div id="game-view" aria-live="polite">
+                <!-- يتم حقن الواجهات هنا ديناميكياً: الخريطة / الدرس الصوتي / الأسئلة / الشرح / النتيجة -->
+            </div>
+        </main>
+    </div>
+
+    <!-- نافذة الأوسمة والدروع المنبثقة (Shields Modal) -->
+    <div id="shields-modal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="shields-modal-title">
+        <div class="modal-content">
+            <button class="modal-close-btn" onclick="window.gameApp && window.gameApp.closeShieldsModal()" aria-label="إغلاق نافذة الأوسمة">&times;</button>
+            <h2 id="shields-modal-title" style="color:var(--gold); text-align:center; margin-bottom:15px;">🛡️ أوسمة ودروع مصر الرقمية</h2>
+            <p style="text-align:center; color:var(--text-secondary); margin-bottom:20px;">احصل على الأوسمة السيبرانية الوطنية بإتمام المستويات الحاسمة بنجاح (نسبة 70% فأعلى):</p>
+            <div class="shields-grid" id="shields-grid-container">
+                <!-- تُحقن كروت الأوسمة ديناميكياً -->
+            </div>
+            <button class="btn-main" onclick="window.gameApp && window.gameApp.closeShieldsModal()" style="margin-top:15px;">إغلاق والعودة للعبة</button>
+        </div>
+    </div>
+
+    <!-- نافذة الشهادة الرقمية (Certificate Modal) -->
+    <div id="cert-modal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title">
+        <div class="modal-content" style="max-width:850px;">
+            <button class="modal-close-btn no-print" onclick="window.gameApp && window.gameApp.closeCertModal()" aria-label="إغلاق الشهادة">&times;</button>
+            <div id="cert-render-area">
+                <!-- يُحقن محتوى الشهادة (عربي أو إنجليزي) هنا -->
+            </div>
+        </div>
+    </div>
+
+    <!-- تحميل البيانات والسكريبت الأساسي (بدون CORS وبدون الحاجة لخادم) -->
+    <script src="game_data.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
